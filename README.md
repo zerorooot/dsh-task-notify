@@ -132,6 +132,15 @@ Clicking a notification focuses the window and opens the related session.
 - The sound needs the system volume unmuted; background tabs can still play it.
 - Settings are per-browser (localStorage) and do not sync across devices.
 
+## 开发与维护 Development & maintenance
+
+修改这个插件前，请先读仓库根目录的 **[SKILL.md](SKILL.md)**：架构与设计决策、信号机制、
+代码地图、常见修改配方、验证流程、踩坑清单都在里面（单文件 skill，中英混排）。
+
+Before modifying this plugin, read **[SKILL.md](SKILL.md)** at the repo root: architecture
+and design decisions, the signal mechanism, code map, modification recipes, verification
+checklist, and hard-won pitfalls.
+
 ## 许可 License
 
 [MIT](LICENSE) © 2026 zerorooot
