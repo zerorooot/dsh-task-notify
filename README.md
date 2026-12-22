@@ -47,31 +47,43 @@ Mark the origin as secure with Chrome's official flag:
 
 ## 安装 Install
 
-**前提：已安装并运行 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（Web 版）。** 本插件零依赖，从任意本地目录安装均可。
+**前提 / Requires:** 一台正在运行的 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（Web 版）。本插件零运行时依赖 / zero runtime dependencies.
 
-1. Clone 或下载本仓库到本地任意目录：
+### 方式一：GUI 安装（推荐，一步完成）/ Method 1: GUI (recommended, one step)
 
-   ```sh
-   git clone https://github.com/zerorooot/dsh-task-notify.git
-   ```
+1. 打开 DSH Web GUI → **插件（Plugins）** → **添加插件（Add plugin）**
+2. 输入 `github:zerorooot/dsh-task-notify`（或仓库地址 `https://github.com/zerorooot/dsh-task-notify`），确认安装
+3. 安装完成后插件自动启用，无需其他操作
 
-2. 打开 DSH Web GUI → **插件（Plugins）** → **添加插件（Add plugin）** → 选择本目录。
-   （也可以让 DSH 里的 agent 执行 `plugin_manager` 的 `install_bundle`，`target` 指向本目录的绝对路径。）
+1. In the DSH Web GUI open **Plugins → Add plugin**
+2. Enter `github:zerorooot/dsh-task-notify` (or the repo URL `https://github.com/zerorooot/dsh-task-notify`) and confirm
+3. The plugin installs and enables automatically — nothing else needed
 
-3. 安装后打开 **插件 → 任务提醒 → `task-notify` 行 → 配置**，点 **"发送测试通知"** 并在浏览器弹窗中允许通知权限。
+### 方式二：命令行 / Method 2: CLI
 
-**Install.** Requires a running DeepSeek Harness (web). The plugin has zero runtime dependencies and installs from any local directory:
+```sh
+dsh plugin --profile web add github:zerorooot/dsh-task-notify
+```
 
-1. Clone or download this repo to any local directory:
+`--profile web` 对应 Web 版默认 profile；其他 profile 请替换名称。注意该命令是底层的 pnpm 透传——它把插件包装进 profile，但**不会自动启用 bundle**：装完后到 **插件（Plugins）** 页面把 **任务提醒（Task notifications）** 启用一下即可。
 
-   ```sh
-   git clone https://github.com/zerorooot/dsh-task-notify.git
-   ```
+`--profile web` matches the web edition's default profile; substitute your own profile name otherwise. Note this command is a low-level pnpm passthrough — it installs the package into the profile but does **not** enable the bundle itself: afterwards open the **Plugins** page and enable **Task notifications** (one click).
 
-2. In the DSH Web GUI open **Plugins → Add plugin** and pick this directory.
-   (Or have a DSH agent run `plugin_manager` `install_bundle` with `target` pointing at this directory's absolute path.)
+### 方式三：本地目录（开发者）/ Method 3: local directory (developers)
 
-3. After installing, open **Plugins → Task notifications → the `task-notify` row → configure**, click **Send a test notification**, and allow the browser permission prompt.
+```sh
+git clone https://github.com/zerorooot/dsh-task-notify.git
+```
+
+然后 **插件 → 添加插件 → 选择 clone 出来的目录**（或让 DSH agent 执行 `plugin_manager` 的 `install_bundle`，`target` 指向该目录的绝对路径）。改代码后无需重装，DSH 会自动热重载。
+
+Then **Plugins → Add plugin → pick the cloned directory** (or have a DSH agent run `plugin_manager` `install_bundle` with that directory's absolute path). Edits hot-reload without reinstalling.
+
+### 安装后首次设置 / First-time setup after installing
+
+打开 **插件 → 任务提醒 → `task-notify` 行 → 配置 → 发送测试通知**，在浏览器弹窗中允许通知权限。用 HTTP + IP 地址访问的用户请先看上方"重要前提"。
+
+Open **Plugins → Task notifications → the `task-notify` row → configure → Send a test notification** and allow the browser permission prompt. If you reach DSH over an HTTP + IP origin, read the "Important prerequisite" section above first.
 
 ## 配置 Settings
 
