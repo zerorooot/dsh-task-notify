@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Task notifications",
+    "description": "Sends a browser notification and a sound when an agent finishes a run, or needs your choice or approval, so you notice even when the DSH page is not focused.",
+    "detail": "docs/DETAIL.md"
+  }
+}

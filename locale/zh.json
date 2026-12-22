@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "任务提醒",
+    "description": "当 Agent 运行结束、需要你选择或审批时，发送浏览器通知和提示音；即使 DSH 页面不在前台也能注意到。",
+    "detail": "docs/DETAIL.md"
+  }
+}
