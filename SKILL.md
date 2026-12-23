@@ -191,6 +191,15 @@ localStorage 结构变了不用迁移——读不到就回默认值。
 10. **host 侧改动不热重载**：改完 index.js 记得重装（§5.2）。
 11. **locale JSON（meta.title/description）与 client.js 里的 ZH/EN 字典是两回事**：
     前者是插件页元信息，后者是运行时文案，改文案别改混。
+12. **Android 上网页通知被平台层面禁用**（Chrome/Edge/Firefox 全都一样）：
+    `new Notification()` 抛 TypeError、`requestPermission()` 直接返回 `'denied'` 且不弹窗——
+    和"用户手动拒绝"无法区分，所以插件用 UA 检测（`isAndroid()`），在 `requestPermission`
+    里最先返回 `'android'`，设置页显示 `testResult.android` 诚实文案。**别试图用权限逻辑
+    "修复"它**——任何权限/设置改动都无效。唯一能到手机通知栏的是 Service Worker +
+    Web Push（本插件未实现）：Chrome Android 需装成 PWA 才可靠（DSH 前端已带
+    manifest.webmanifest），Edge Android 的 Web Push 投递 2026 年仍有已知故障，
+    推送经 FCM 中转（载荷 E2E 加密、元数据过 Google），host 需能出外网。
+    iOS Safari 16.4+ 仅支持已安装 PWA 的网页通知。
 
 ## 7. 发布流程
 

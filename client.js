@@ -25,6 +25,14 @@ window.__ModuleLoader__.load({
     const STORAGE_KEY = 'dsh-task-notify'
     const DEFAULTS = { enabled: true, onlyWhenAway: true, sound: true }
 
+    /**
+     * Android browsers disable the web Notification API platform-wide (the
+     * constructor throws and requestPermission() resolves 'denied' with no
+     * prompt). That failure is indistinguishable from a user denial, so detect
+     * the platform by user agent and report it honestly instead.
+     */
+    const isAndroid = () => typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent ?? '')
+
     const ZH = {
       'notify.title': 'DSH 任务提醒',
       'body.done': '「{title}」：Agent 运行结束',
@@ -45,6 +53,7 @@ window.__ModuleLoader__.load({
       'testResult.default': '已向浏览器请求通知权限，请在弹窗中选择允许。',
       'testResult.unsupported': '当前浏览器不支持系统通知，只会播放声音。',
       'testResult.insecure': '当前地址不是安全上下文（HTTP 且非 localhost），Chrome 在此类地址上禁用了系统通知。解决办法：在 chrome://flags 搜索 "Insecure origins treated as secure"，添加当前地址并重启浏览器；或改用 localhost/HTTPS 访问。',
+      'testResult.android': 'Android 浏览器（Chrome/Edge/Firefox）在平台层面禁用了网页系统通知——这不是权限问题，任何设置都无法开启。声音仍会正常播放。手机通知栏的唯一途径是 Service Worker + Web Push，限制较多，详见 README 的"移动端通知"一节。',
       'storageHint': '设置保存在当前浏览器（localStorage），不随 DSH 配置同步。',
     }
 
@@ -68,6 +77,7 @@ window.__ModuleLoader__.load({
       'testResult.default': 'Notification permission was requested; choose Allow in the browser prompt.',
       'testResult.unsupported': 'This browser does not support system notifications; only the sound plays.',
       'testResult.insecure': 'This address is not a secure context (HTTP on a non-localhost origin), so Chrome disables system notifications here. Add this origin to "Insecure origins treated as secure" in chrome://flags and relaunch, or use localhost/HTTPS.',
+      'testResult.android': 'Android browsers (Chrome/Edge/Firefox) disable web system notifications platform-wide — this is not a permission issue and cannot be enabled in any setting. The sound still plays. The only route to the Android notification shade is Service Worker + Web Push, with many caveats; see the "Mobile notifications" section in the README.',
       'storageHint': 'Settings live in this browser (localStorage) and do not sync with DSH configuration.',
     }
 
@@ -220,6 +230,7 @@ window.__ModuleLoader__.load({
 
         /** @returns the permission state after any request this call was allowed to make. */
         const requestPermission = async (interactive) => {
+          if (isAndroid()) return 'android'
           if (typeof window !== 'undefined' && window.isSecureContext === false) return 'insecure'
           if (typeof Notification === 'undefined') return 'unsupported'
           if (Notification.permission === 'granted') return 'granted'

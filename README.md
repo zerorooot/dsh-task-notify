@@ -45,6 +45,27 @@ Mark the origin as secure with Chrome's official flag:
 > 注意：通知权限按"来源"隔离。换用别的地址（如从 IP 换到 localhost）后需要重新授权一次。
 > Notification permission is per-origin: after switching addresses (e.g. IP → localhost), grant it once again.
 
+### 移动端通知 / Mobile notifications
+
+**Android 的 Chrome / Edge / Firefox 在平台层面禁用了网页 Notification API**（MDN 明确说明这在移动端不会改变：移动网页不在后台运行，而后台正是通知的核心场景）。表现为：点"发送测试通知"只有声音、没有通知，权限请求直接返回"拒绝"且不弹窗。**这是平台限制，不是配置问题，任何设置都打不开。**
+
+**Android Chrome/Edge/Firefox disable the web Notification API platform-wide** (MDN: this is unlikely to change — mobile pages don't run in the background, which is the core notification use case). Symptom: the test button yields sound but no notification, and the permission request returns "denied" with no prompt. **This is a platform limitation, not a configuration problem — no setting can enable it.**
+
+唯一可能到达手机通知栏的网页机制是 **Service Worker + Web Push**，但当前限制很多，本插件**未实现**：
+
+- **Chrome Android**：需把站点"添加到主屏幕"（安装为 PWA）后，后台推送才可靠；普通标签页切后台后 Service Worker 会被回收。DSH 前端已自带 PWA manifest，算是有基础。
+- **Edge Android**：Web Push 投递存在已知故障（2026 年多个报告，至今未修复），即使实现正确也大概率收不到。
+- 推送经 Google FCM 通道中转（消息载荷端到端加密，但发送时间等元数据经过 Google 服务器），且 DSH 主机需要能访问外网。
+
+The only mechanism that can reach the Android notification shade is **Service Worker + Web Push**; this plugin does **not** implement it, and current caveats are significant:
+
+- **Chrome Android**: reliable background push requires the site installed as a PWA ("Add to Home screen"); a normal tab's Service Worker is reclaimed in the background. The DSH frontend already ships a PWA manifest, so the groundwork exists.
+- **Edge Android**: Web Push delivery has a known, unresolved failure (multiple 2026 reports) — even a correct implementation likely won't deliver.
+- Push relays through Google FCM (payload end-to-end encrypted; metadata such as timing passes through Google's servers), and the DSH host needs outbound internet.
+
+> iOS 备注：Safari 16.4+ 支持网页通知，但仅限"添加到主屏幕"的 PWA；普通 Safari 标签页同样收不到。
+> iOS note: Safari 16.4+ supports web notifications, but only for PWAs added to the Home Screen; ordinary Safari tabs receive nothing.
+
 ## 安装 Install
 
 **前提 / Requires:** 一台正在运行的 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（Web 版）。本插件零运行时依赖 / zero runtime dependencies.
@@ -109,6 +130,7 @@ Clicking a notification focuses the window and opens the related session.
 | 现象 | 原因与处理 |
 |---|---|
 | 有声音、无通知，浏览器无授权入口 | 地址不是安全上下文 → 见上方"重要前提" |
+| Android 上只有声音、提示"平台禁用" | 平台限制，无解 → 见上方"移动端通知" |
 | 提示"浏览器已拒绝通知权限" | `chrome://settings/content/notifications` 里把该站点改回"允许"，再点测试按钮 |
 | 通知发了但看不到横幅 | 检查系统级设置：Windows 专注助手/勿扰；macOS 系统设置 → 通知 → Google Chrome |
 | 设置页开关不生效 | 确认插件行处于启用状态（插件列表里 `task-notify` 行的开关） |
@@ -116,6 +138,7 @@ Clicking a notification focuses the window and opens the related session.
 | Symptom | Cause & fix |
 |---|---|
 | Sound but no notification, no allow entry | Not a secure context → see "Important prerequisite" above |
+| Sound only on Android, "platform disabled" message | Platform limitation, no fix → see "Mobile notifications" above |
 | "The browser denied notification permission" | Set the site back to Allow in `chrome://settings/content/notifications`, retry |
 | Notification sent but no banner | Check OS-level focus/notification settings |
 | Settings toggles have no effect | Make sure the `task-notify` row is enabled in the Plugins list |
