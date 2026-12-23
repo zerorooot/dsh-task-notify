@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-task-notify",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Send a browser notification and sound when an agent finishes a run or needs your input",
@@ -17,7 +17,8 @@
     "locale/*.json",
     "docs",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "SKILL.md"
   ],
   "dsh": {
     "bundle": {
